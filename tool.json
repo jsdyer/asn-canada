@@ -1,14 +1,19 @@
 {
   "id": "asn-canada",
   "title": "ASN Canada",
-  "description": "Find a Canadian-registered network and compare its visible IPv4 and IPv6 announcements.",
+  "description": "Count the IP addresses covered by Canadian networks, explore advertised ranges and check individual IPs against dated firewall reports.",
   "category": "liminal-tools",
   "tags": [
     "ASN",
     "BGP",
     "RIPE",
     "internet routing",
-    "Canada"
+    "Canada",
+    "IPv4",
+    "IPv6",
+    "CIDR",
+    "DShield",
+    "IP reports"
   ],
   "icon": "network",
   "url": "/asn-canada/",
@@ -17,7 +22,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "RIPEstat lists Canadian ASN registrations and routing visibility. RIPE RIS supplies prefix counts by family and advertisement length.",
+    "detail": "RIPEstat and RIPE RIS supply Canadian registrations and visible routes. SANS DShield supplies daily firewall observations for individual IPv4 addresses.",
     "cadence": "Weekly",
     "probes": [
       {
@@ -39,6 +44,13 @@
           "retrieved"
         ],
         "label": "Data retrieved"
+      },
+      {
+        "url": "https://coolcode.ca/asn-canada/data/reports.json",
+        "path": [
+          "updated"
+        ],
+        "label": "DShield file updated"
       }
     ]
   }

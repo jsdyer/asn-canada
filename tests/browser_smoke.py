@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import os
 import shutil
 import tempfile
 import threading
@@ -24,15 +25,38 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.wait_for_function("document.querySelector('#title').textContent.includes('AS852')")
+                assert 'Distinct IPv4' in page.inner_text('#stats')
+                page.click('#next')
+                page.click('#prev')
+                page.fill('#range','/24')
+                assert '/24' in page.locator('#ranges tbody td').first.inner_text()
+                with page.expect_download() as ranges:
+                    page.click('#download')
+                assert ranges.value.suggested_filename == 'AS852-ranges.csv'
+                page.locator('#ranges button').first.click()
+                assert 'AS852' in page.inner_text('#answer')
+                assert '#ip=' in page.locator('#answer a[href*="ipsnapshot"]').get_attribute('href')
+                page.reload()
+                page.wait_for_selector('#answer h3')
+                if page.locator('#reports button').count():
+                    page.locator('#reports button').first.click()
+                    assert 'DShield recorded' in page.inner_text('#answer')
+                page.fill('#ip','2001:db8::1')
+                page.click('#find button')
+                assert 'IPv4 only' in page.inner_text('#answer')
+                page.fill('#ip','not a valid IP')
+                page.click('#find button')
+                assert 'Enter one' in page.inner_text('#answer')
                 page.fill('#query','TELUS')
                 assert page.locator('#network option').count() >= 1
                 page.select_option('#family','v4')
+                page.click('summary')
                 assert page.locator('#lengths').get_by_text('IPv4 /24',exact=True).count() == 1
                 page.fill('#query','no-such-asn-name-here')
                 assert page.locator('#title').inner_text() == 'No matching network'

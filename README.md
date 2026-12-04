@@ -2,15 +2,29 @@
 
 [Explore Canadian ASNs](https://coolcode.ca/asn-canada/)
 
-Search by name or ASN, filter RIPEstat’s routing flag, choose an address family, and compare prefix length distributions. The complete filtered selection can be downloaded as CSV. Copy the page URL to share the selected network and filters.
+Search a Canadian registration by name or ASN. Sort by address space or prefix count, inspect individual ranges, and download the matching directory or selected ranges as CSV. Import large IPv6 integers as text in spreadsheets to preserve all digits.
 
 <!-- coolcode:guide -->
-Try AS852. The November 19, 2026 RIS tables show 683 IPv4 prefixes and 30 IPv6 prefixes for TELUS after the ten-peer threshold. Switch address family to inspect its advertised prefix lengths or open the RIPEstat source.
+Try AS852 and compare its distinct IPv4 total with its overlapping announcements. Pick an example IP or enter your own to find covering ranges. The DShield table shows individual IPv4 addresses reported by at least ten targets for one destination port and protocol. Follow up in IP Snapshot or RPKI Guard. Reports can include ordinary traffic, and a missing match gives no assurance of safety.
 <!-- /coolcode:guide -->
 
-The registry selection uses [RIPEstat’s country-ASN report](https://stat.ripe.net/data/country-asns/data.json?resource=ca&lod=1). In the November 17 edition, 2,529 ASNs were registered to Canada and 1,650 were marked routed. The country identifies a registration and gives no physical router location. Labels come from the [RIPE ASN name file](https://ftp.ripe.net/ripe/asnames/asn.txt). A missing name leaves the registry number searchable.
+The registry selection uses [RIPEstat’s country-ASN report](https://stat.ripe.net/data/country-asns/data.json?resource=ca&lod=1). The country identifies a registration and gives no physical router location. Labels come from the [RIPE ASN name file](https://ftp.ripe.net/ripe/asnames/asn.txt). A missing name leaves the registry number searchable.
 
 The IPv4 and IPv6 breakdowns count each exact prefix whose single-number origin matches the ASN and which at least ten [RIPE RIS peers](https://ris.ripe.net/docs/ris-whois/) observed in their combined tables. Default routes and AS-set origins are excluded. These are observed prefix counts. Address space utilization, customer counts and network ownership require different records. Country routing and prefix clocks can differ. The interface displays the date attached to each source.
+
+## Counting addresses
+
+We collapse nested, duplicated and adjacent ranges separately for each origin and family, then sum their sizes including endpoints. We repeat that union across all registrations for the directory total. Two origins may cover the same IP, so adding their individual totals can overcount. A more specific route, possibly outside the Canadian selection, may carry traffic instead. One IPv6 /64 equivalent is 2⁶⁴ addresses. The example IP is selected arithmetically and may be unused. No hosts are probed.
+
+## Reading individual reports
+
+The [DShield daily sources feed](https://www.dshield.org/feeds_doc.html) comes from SANS Technology Institute, [Internet Storm Center](https://isc.sans.edu/). We sample one file per weekly refresh. The date is the file update time. The [adapted extract](web/data/reports.json) is distributed under [CC BY-NC-SA 2.5](https://creativecommons.org/licenses/by-nc-sa/2.5/) as marked in the feed. It keeps IPv4 rows inside the visible ranges with at least ten distinct reporting targets. For each exact source IP we show the row with the most targets, breaking ties by reports, port and protocol in descending order. Counts refer to that row alone.
+
+DShield warns these unfiltered observations contain false positives. Spoofing, legitimate scans, shared addresses, reassignment and routing changes all complicate attribution. An IP can appear under several covering announcements. Never infer intent, ownership or network-wide reputation from this match. A missing match may reflect coverage, timing or the threshold. Live third-party records can differ.
+
+The directory search and filters appear in the page query string. The separate IP lookup runs locally and puts a checked address in the URL fragment. Shared links reveal their contents. Follow-up links pass the IP to the chosen tool or website. IP Snapshot provides exposure context and RPKI Guard checks routing authorization. Neither establishes malicious activity.
+
+## Updating the edition
 
 The weekly GitHub Action refreshes and validates the edition before replacing it. Run `python scripts/refresh.py` to update it, `node --test tests/*.test.mjs` and `python -m unittest discover -s tests` to check it, and `python scripts/build.py` to produce an offline-buildable Pages site.
 

@@ -13,5 +13,5 @@ export function barlist(id,rows){const max=Math.max(1,...rows.map(r=>r[1]));get(
 export function link(label,url){const a=node('a',label);a.href=url;return a}
 export function csv(name,headers,records){const escape=v=>'"'+String(v??'').replaceAll('"','""')+'"';const content=[headers,...records].map(r=>r.map(escape).join(',')).join('\r\n');const a=node('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 export const initial=new URLSearchParams(location.search);
-export function share(ids){const q=new URLSearchParams();for(const id of ids)if(get(id).value)q.set(id,get(id).value);history.replaceState(null,'','?'+q)}
+export function share(ids){const q=new URLSearchParams();for(const id of ids)if(get(id).value)q.set(id,get(id).value);history.replaceState(null,'','?'+q+location.hash)}
 export function failure(err){get('stamp').textContent='This edition could not be loaded. Reload the page to retry.';console.error(err)}

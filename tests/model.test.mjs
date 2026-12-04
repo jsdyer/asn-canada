@@ -4,3 +4,17 @@ import {matches,selectedCount} from '../web/model.mjs';
 const r=[[852,'TELUS',true,{'16':2},{'32':1}],[1,'Other',false,{},{}]];
 test('accepts exact ASN, mixed-case name and registry filters',()=>{assert.equal(matches(r,'as852','all','both','asn')[0][0],852);assert.equal(matches(r,'tel','yes','v6','size').length,1);assert.equal(matches(r,'','no','v4','asn').length,0)});
 test('families preserve threshold zero and add independently',()=>{assert.equal(selectedCount(r[0],'both'),3);assert.equal(selectedCount(r[1],'v6'),0)});
+import {parseIP,address,route,covers,sample,units} from '../web/model.mjs';
+test('inclusive range endpoints, singletons and compressed IPv6',()=>{
+ const v4=route(1,['192.0.2.0/24',10]);
+ assert.equal(sample(v4),'192.0.2.1');
+ assert.ok(covers(v4,parseIP('192.0.2.255')));
+ assert.ok(!covers(v4,parseIP('192.0.3.0')));
+ const v6=route(2,['2001:db8::/64',11]);
+ assert.equal(units(v6.size),'1');
+ assert.equal(address(6,v6.end),'2001:db8::ffff:ffff:ffff:ffff');
+ assert.ok(covers(v6,parseIP('2001:0DB8::f')));
+ assert.equal(sample(route(2,['::1/128',11])),'::1');
+ assert.equal(units(v6.size+1n),'1 + 1 addresses');
+ for(const bad of ['192.0.02.1','256.1.1.1','::1/64','::1%eth0','1::2::3','example.org',''])assert.equal(parseIP(bad),null);
+});
