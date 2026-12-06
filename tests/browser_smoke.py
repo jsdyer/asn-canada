@@ -32,6 +32,14 @@ def main():
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.wait_for_function("document.querySelector('#title').textContent.includes('AS852')")
                 assert 'Distinct IPv4' in page.inner_text('#stats')
+                if page.locator('#signals button').count():
+                    assert 'Blocklist status unknown' in page.inner_text('#signals')
+                    assert '10 distinct target IPs' in page.inner_text('#signals')
+                    assert 'met the reporting threshold' not in page.inner_text('#signals')
+                    page.locator('#signals a').click()
+                    assert page.locator('#only').is_checked()
+                    assert page.locator('#reports button').count() >= 1
+                    page.locator('#only').uncheck()
                 page.click('#next')
                 page.click('#prev')
                 page.fill('#range','/24')
@@ -47,6 +55,8 @@ def main():
                 if page.locator('#reports button').count():
                     page.locator('#reports button').first.click()
                     assert 'DShield recorded' in page.inner_text('#answer')
+                    assert 'Blocklist status unknown' in page.inner_text('#answer')
+                    assert 'Possible scanning or abuse' in page.inner_text('#answer')
                 page.fill('#ip','2001:db8::1')
                 page.click('#find button')
                 assert 'IPv4 only' in page.inner_text('#answer')
@@ -60,6 +70,7 @@ def main():
                 assert page.locator('#lengths').get_by_text('IPv4 /24',exact=True).count() == 1
                 page.fill('#query','no-such-asn-name-here')
                 assert page.locator('#title').inner_text() == 'No matching network'
+                assert not page.locator('#signals').is_visible()
                 page.fill('#query','AS852')
                 with page.expect_download() as out:
                     page.click('#export')

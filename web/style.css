@@ -11,3 +11,14 @@ header{color:#fafbed;background:var(--ink)}nav,main,.hero{max-width:76rem;margin
 #ranges button,#reports button{font-size:.9rem;padding:.3rem .5rem}
 #range{max-width:26rem}
 section{scroll-margin:1rem}
+
+.signal{border-left:4px solid #72888b;background:#eef3f1;padding:1rem 1.15rem;margin:1rem 0;overflow-wrap:anywhere}
+.signal.review{border-color:#b4570a;background:#fff2d7;color:#352913}
+.signal .signal-date{font-size:.86rem;letter-spacing:.01em;font-weight:650;margin:0}
+.signal h3{margin:.35rem 0;font-size:clamp(1.1rem,2vw,1.4rem)}
+.signal.review h3{color:#793900}
+.signal p{max-width:84ch;margin:.5rem 0}
+.signal .observation{font-weight:650}
+.signal .actions{gap:.45rem .8rem;margin-top:.8rem}
+.signal button{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:480px){.signal{padding:.75rem}.signal .actions a{flex-basis:100%}}
