@@ -1,7 +1,7 @@
 {
   "id": "asn-canada",
   "title": "ASN Canada",
-  "description": "Count the IP addresses covered by Canadian networks, explore advertised ranges and check individual IPs against dated firewall reports.",
+  "description": "Compare where public databases place Canadian networks’ IPv4 ranges and how far their registry dates go back. Explore routes and dated firewall reports.",
   "category": "liminal-tools",
   "tags": [
     "ASN",
@@ -13,7 +13,11 @@
     "IPv6",
     "CIDR",
     "DShield",
-    "IP reports"
+    "IP reports",
+    "TELUS",
+    "IP geolocation",
+    "DB-IP",
+    "address allocation"
   ],
   "icon": "network",
   "url": "/asn-canada/",
@@ -22,7 +26,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "RIPEstat and RIPE RIS supply Canadian registrations and visible routes. SANS DShield supplies daily firewall observations for individual IPv4 addresses.",
+    "detail": "RIPE supplies registrations and visible routes. Monthly DB-IP City Lite estimates locations, NRO records give registry dates and SANS DShield supplies firewall reports.",
     "cadence": "Weekly",
     "probes": [
       {
@@ -51,6 +55,13 @@
           "updated"
         ],
         "label": "DShield file updated"
+      },
+      {
+        "url": "https://coolcode.ca/asn-canada/data/footprint.json",
+        "path": [
+          "routes"
+        ],
+        "label": "IPv4 comparison route date"
       }
     ]
   }

@@ -22,3 +22,24 @@ section{scroll-margin:1rem}
 .signal .actions{gap:.45rem .8rem;margin-top:.8rem}
 .signal button{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:480px){.signal{padding:.75rem}.signal .actions a{flex-basis:100%}}
+
+#footprint {margin:1.2rem 0;padding:clamp(.9rem,2.5vw,1.6rem);background:#e4efef;border-top:4px solid #146372;scroll-margin-top:1rem}
+#footprint h3 {margin:0;font-size:clamp(1.25rem,3vw,1.65rem)}
+#footprint select {min-width:0;width:100%}
+#footprint label {min-width:0}
+#where-results {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.5rem}
+.where-chart {min-width:0;overflow-wrap:anywhere}
+.where-chart h4,.where-total {margin:.15rem 0}
+.where-chart h4 {font-size:1.05rem}
+.where-chart ul {list-style:none;margin:.7rem 0;padding:0}
+.where-chart li {margin:.75rem 0}
+.where-row {display:flex;flex-wrap:wrap;gap:.15rem .75rem;justify-content:space-between;font-size:.94rem}
+.where-row span:last-child {font-variant-numeric:tabular-nums;font-weight:650}
+.where-track {height:.52rem;background:#c7dada;margin-top:.22rem}
+.where-track i {display:block;height:100%;background:#126579}
+.where-chart:nth-child(2) i {background:#ac4a26}
+#footprint .fine {margin-bottom:.25rem}
+#footprint [hidden] {display:none}
+
+#where-finding {font-weight:700;font-size:1.06rem}
+#where-csv {margin-top:.65rem}

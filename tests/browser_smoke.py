@@ -32,6 +32,29 @@ def main():
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.wait_for_function("document.querySelector('#title').textContent.includes('AS852')")
                 assert 'Distinct IPv4' in page.inner_text('#stats')
+                page.wait_for_selector('.where-chart li')
+                assert 'AS852' in page.inner_text('#where-results')
+                page.select_option('#compare','577')
+                page.wait_for_selector('.where-chart:nth-child(2) li')
+                assert 'AS577' in page.inner_text('#where-results')
+                page.select_option('#breakdown','decades')
+                page.wait_for_selector('.where-chart li')
+                assert 'breakdown=decades' in page.url and 'compare=577' in page.url
+                page.reload()
+                page.wait_for_selector('.where-chart:nth-child(2) li')
+                assert page.input_value('#breakdown') == 'decades'
+                with page.expect_download() as totals:
+                    page.click('#where-csv')
+                assert totals.value.suggested_filename == 'AS852-decades.csv'
+                page.select_option('#breakdown','cities')
+                page.wait_for_selector('.where-chart:nth-child(2) li')
+                page.locator('.where-chart button').first.click()
+                assert page.locator('.where-chart').first.locator('li:visible').count() > 5
+                page.set_viewport_size({"width": 320, "height": 850})
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                page.set_viewport_size({"width": 1280, "height": 1000})
+                page.select_option('#compare','')
+                page.select_option('#breakdown','regions')
                 if page.locator('#signals button').count():
                     assert 'Blocklist status unknown' in page.inner_text('#signals')
                     assert '10 distinct target IPs' in page.inner_text('#signals')

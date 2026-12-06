@@ -1,5 +1,6 @@
 """Build the Canadian ASN directory from RIPEstat, the RIPE ASN name list and RIS."""
 from concurrent.futures import ThreadPoolExecutor
+import footprint
 from datetime import datetime, timezone
 from collections import Counter
 from bisect import bisect_right
@@ -117,6 +118,19 @@ def main():
             'v4':v4[0],'v6':v6[0],'count':len(roster),'routed':len(routed),'min_peers':10,
             'addresses4':coverage(all4),'addresses6':str(coverage(all6))}
     ROOT.mkdir(parents=True,exist_ok=True)
+    try:
+        meta,groups = footprint.collect(fetch,routes,status)
+    except Exception as error:
+        # The comparison has its own route date and denominator. Never mix editions.
+        path = ROOT/'footprint.json'
+        if not path.exists():
+            raise
+        meta = json.loads(path.read_text())
+        meta['retained'] = True
+        path.write_text(json.dumps(meta,indent=2)+'\n')
+        print(f'::warning::Retained earlier IPv4 comparison after source error: {error}')
+    else:
+        footprint.save(ROOT,meta,groups)
     for name,obj in [('networks',rows),('routes',routes),('reports',reports),('status',status)]:
         (ROOT/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,separators=(',',':'))+'\n')
 

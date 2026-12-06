@@ -2,9 +2,18 @@
 <link rel="canonical" href="https://coolcode.ca/asn-canada/">
 </head><body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to results</a><header><nav><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; guide ↗</a></nav><div class="hero"><h1>{{TITLE}}</h1><p>{{DESCRIPTION}}</p></div></header><main id="main"><p class="meta" id="stamp" role="status">Opening the published records…</p><noscript>This application uses JavaScript. The source guide above links the public records.</noscript>
 <p id="coverage"></p>
-<p class="actions"><a href="#lookup">Look up an IP</a><a href="#evidence">Check possible abuse reports</a><a href="#directory">Compare networks</a></p>
+<p class="actions"><a href="#footprint">Where do the addresses map?</a><a href="#lookup">Look up an IP</a><a href="#evidence">Check possible abuse reports</a><a href="#directory">Compare networks</a></p>
 <div class="filters"><label>Network or ASN<input type="search" id="query" placeholder="Try TELUS or AS852"></label><label>Registry visibility<select id="view"><option value="all">All registrations</option><option value="yes">Routed in RIPEstat</option><option value="no">Unrouted in RIPEstat</option></select></label><label>Address family<select id="family"><option value="both">IPv4 and IPv6</option><option value="v4">IPv4 only</option><option value="v6">IPv6 only</option></select></label><label>Order networks by<select id="sort"><option value="asn">ASN number</option><option value="v4">Most IPv4 addresses</option><option value="v6">Most IPv6 space</option><option value="size">Most visible prefixes</option><option value="name">Network name</option></select></label></div>
 <section class="panel"><div class="filters"><label>Inspect a matching network<select id="network"></select></label></div><h2 id="title"></h2><p id="meaning"></p><div id="signals" hidden></div><div class="statgrid" id="stats"></div><p id="space"></p><p>Overlapping routes count once within each network. These totals include all addresses in both families, including reserved endpoints. They cannot tell us how many devices are online or who owns the addresses.</p>
+<section id="footprint" hidden aria-labelledby="where-title">
+<h3 id="where-title">Where do these IPv4 addresses map?</h3>
+<p>Each IPv4 address counts once per network, even when routes overlap. These estimates cannot locate people or count connected devices.</p>
+<div class="filters"><label>Group addresses by<select id="breakdown"><option value="regions">Canadian province or territory</option><option value="cities">Leading city labels</option><option value="countries">Country or territory</option><option value="decades">Registry decade</option></select></label><label>Compare with another network<select id="compare"></select></label></div>
+<p id="where-finding"></p><p id="where-note"></p><p class="fine" id="where-date" role="status"></p>
+<div id="where-results"></div>
+<div class="actions"><button id="where-csv" hidden>Download all rows (.csv)</button><a href="?network=852&amp;compare=577#footprint">Compare TELUS and Bell</a><a href="#ranges">Skip to ranges</a></div>
+<p class="fine">No addresses were contacted. We matched public ranges from <a href="https://ris.ripe.net/docs/ris-whois/">RIPE RIS</a> to <a href="https://ftp.ripe.net/pub/stats/ripencc/nro-stats/latest/">NRO registry records</a> and aggregated <a href="https://db-ip.com">IP Geolocation by DB-IP</a> from <a href="https://db-ip.com/db/download/ip-to-city-lite">City Lite</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Unlabelled addresses stay in the total.</p>
+</section>
 <h3>Advertised ranges</h3>
 <div class="filters"><label>Filter ranges by text<input id="range" type="search" placeholder="Try /24 or 2001:"></label></div>
 <p id="rangeCount" role="status"></p><div class="scroll"><table id="ranges"></table></div>
