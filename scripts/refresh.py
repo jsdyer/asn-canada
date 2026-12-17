@@ -1,6 +1,7 @@
 """Build the Canadian ASN directory from RIPEstat, the RIPE ASN name list and RIS."""
 from concurrent.futures import ThreadPoolExecutor
 import footprint
+import announcement_history
 from datetime import datetime, timezone
 from collections import Counter
 from bisect import bisect_right
@@ -117,6 +118,9 @@ def main():
     status={'retrieved':datetime.now(timezone.utc).date().isoformat(),'registry':query['query_time'][:10],
             'v4':v4[0],'v6':v6[0],'count':len(roster),'routed':len(routed),'min_peers':10,
             'addresses4':coverage(all4),'addresses6':str(coverage(all6))}
+    history = announcement_history.update(ROOT,status,rows)
+    if status['v4'] != status['v6']:
+        print('::warning::Retaining national history until both RIS families share a date')
     ROOT.mkdir(parents=True,exist_ok=True)
     try:
         meta,groups = footprint.collect(fetch,routes,status)
@@ -131,7 +135,7 @@ def main():
         print(f'::warning::Retained earlier IPv4 comparison after source error: {error}')
     else:
         footprint.save(ROOT,meta,groups)
-    for name,obj in [('networks',rows),('routes',routes),('reports',reports),('status',status)]:
+    for name,obj in [('networks',rows),('routes',routes),('reports',reports),('status',status),('history',history)]:
         (ROOT/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,separators=(',',':'))+'\n')
 
 if __name__=='__main__':

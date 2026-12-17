@@ -34,6 +34,20 @@ class BuildTests(unittest.TestCase):
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
 
+    def test_reject_mismatched_route_coverage_or_aggregate(self):
+        path=self.root/'web/data/routes.json'
+        rows=json.loads(path.read_text())
+        path.write_text(json.dumps(dict(list(rows.items())[1:])))
+        with self.assertRaisesRegex(ValueError,'coverage disagree'):
+            build(self.root)
+        path.write_text(json.dumps(rows))
+        path=self.root/'web/data/history.json'
+        history=json.loads(path.read_text())
+        history['rows'][-1]['announced']-=1
+        path.write_text(json.dumps(history))
+        with self.assertRaisesRegex(ValueError,'directory disagree'):
+            build(self.root)
+
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)

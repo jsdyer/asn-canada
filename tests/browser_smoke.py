@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import csv
 import os
 import shutil
 import tempfile
@@ -14,6 +15,58 @@ ROOT = Path(__file__).resolve().parents[1]
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+def national_history(page, base):
+    # Public aggregate fixture. No live data service or other repo needed in CI.
+    source = '**/ix-ledger/data/membership-history.json'
+    archive = dict(schema=1,count=3,latest='2026-12-15',retrieved='2026-12-17',rows=[
+        dict(date='2026-11-30',exchanges=28,memberships=936,distinct_asns=642),
+        dict(date='2026-12-01',exchanges=28,memberships=935,distinct_asns=641),
+        dict(date='2026-12-15',exchanges=28,memberships=947,distinct_asns=647)])
+    page.route(source,lambda r:r.fulfill(json=archive))
+    page.goto(base+'#history')
+    page.wait_for_selector('#history-cards article:nth-child(2)')
+    assert page.input_value('#history-mode')=='both'
+    assert page.locator('.history-delta').all_text_contents()==['2 more','12 more']
+    assert page.get_attribute('#history-ix','href')=='/ix-ledger/?from=2026-12-01&to=2026-12-15#main'
+    page.click('#history-count')
+    assert page.locator('#history-table tbody tr').count()==2
+    for width in (320,390,1280):
+        page.set_viewport_size({'width':width,'height':844})
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    with page.expect_download() as download:
+        page.click('#history-csv')
+    with download.value.path().open(newline='',encoding='utf8') as file:
+        header,a,b=csv.reader(file)
+    assert len(header)==8 and a[4:]==['1634','935','28','641'] and b[4:]==['1636','947','28','647']
+    page.select_option('#history-mode','ix')
+    assert page.input_value('#history-from')=='2026-11-30'
+    page.select_option('#history-from','2026-12-01')
+    page.select_option('#history-to','2026-12-01')
+    assert page.input_value('#history-from')=='2026-11-30'
+    page.select_option('#history-mode','ris')
+    assert page.is_hidden('#history-ix')
+    assert page.input_value('#history-from')=='2026-11-19'
+    page.click('#history a[href="#main"]')
+    page.wait_for_selector('#history',state='hidden')
+    page.unroute(source)
+    page.route(source,lambda r:r.fulfill(json=dict(archive,count=999)))
+    page.reload()
+    page.click('a[href="#history"]')
+    page.wait_for_selector('#history-retry')
+    assert page.input_value('#history-mode')=='ris'
+    assert 'IX Ledger history unavailable' in page.inner_text('#history-status')
+    page.unroute(source)
+    page.route(source,lambda r:r.fulfill(json=archive))
+    page.click('#history-retry')
+    page.wait_for_selector('#history-cards article:nth-child(2)')
+    page.route('**/data/history.json',lambda r:r.abort())
+    page.reload()
+    page.wait_for_selector('#history-retry')
+    assert page.input_value('#history-mode')=='ix'
+    page.unroute(source)
+    page.unroute('**/data/history.json')
 
 
 def main():
@@ -89,7 +142,7 @@ def main():
                 page.fill('#query','TELUS')
                 assert page.locator('#network option').count() >= 1
                 page.select_option('#family','v4')
-                page.click('summary')
+                page.locator('summary',has_text='Prefix lengths seen by RIS').click()
                 assert page.locator('#lengths').get_by_text('IPv4 /24',exact=True).count() == 1
                 page.fill('#query','no-such-asn-name-here')
                 assert page.locator('#title').inner_text() == 'No matching network'
@@ -102,6 +155,7 @@ def main():
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
+                national_history(page,f"http://127.0.0.1:{server.server_port}/example-tool/")
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: source-backed interaction, CSV and mobile layout")

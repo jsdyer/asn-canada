@@ -1,7 +1,7 @@
 {
   "id": "asn-canada",
   "title": "ASN Canada",
-  "description": "Compare where public databases place Canadian networks’ IPv4 ranges and how far their registry dates go back. Explore routes and dated firewall reports.",
+  "description": "Compare announced Canadian networks and exchange memberships over time. Explore IPv4 locations, registry dates, routes and dated firewall reports.",
   "category": "liminal-tools",
   "tags": [
     "ASN",
@@ -9,6 +9,7 @@
     "RIPE",
     "internet routing",
     "Canada",
+    "Internet exchanges",
     "IPv4",
     "IPv6",
     "CIDR",
@@ -26,7 +27,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "RIPE supplies registrations and visible routes. Monthly DB-IP City Lite estimates locations, NRO records give registry dates and SANS DShield supplies firewall reports.",
+    "detail": "RIPE registrations and routes, IX Ledger membership totals, DB-IP City Lite locations, NRO dates and SANS DShield reports.",
     "cadence": "Weekly",
     "probes": [
       {
