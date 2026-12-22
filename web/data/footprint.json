@@ -1,10 +1,10 @@
 {
-  "routes": "2026-12-16",
+  "routes": "2026-12-22",
   "month": "2026-12",
   "csv": "https://download.db-ip.com/free/dbip-city-lite-2026-12.csv.gz",
   "sha1": "34c215775b442c5e292d0fcf30444ba6aa3b9046",
-  "nro_sha256": "885563fd513b9ff19c958d72d4f4c3330baad79fc24e25d0c11ac314180c5469",
+  "nro_sha256": "c7ed9af8e784a228edbfa11ea686f2d7cd7d4ac8162775bcbf981d4a004305d5",
   "shards": 16,
   "retained": false,
-  "registry": "2026-12-15"
+  "registry": "2026-12-21"
 }
