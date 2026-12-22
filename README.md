@@ -14,6 +14,14 @@ The registry selection uses [RIPEstat’s country-ASN report](https://stat.ripe.
 
 The IPv4 and IPv6 breakdowns count each exact prefix whose single-number origin matches the ASN and which at least ten [RIPE RIS peers](https://ris.ripe.net/docs/ris-whois/) observed in their combined tables. Default routes and AS-set origins are excluded. These are observed prefix counts. Address space utilization, customer counts and network ownership require different records. Country routing and prefix clocks can differ. The interface displays the date attached to each source.
 
+## Compare IPv4 distributions
+
+The first view compares [TELUS and Bell by region](https://coolcode.ca/asn-canada/?network=852&compare=577#footprint). Search by name or number to change the primary selection. Choose a second network or **One network** for the original standalone view. Use **Swap networks** to reverse the pair and reset directory filters. Group by region, country, city label or registry decade. Each selection uses the saved comparison edition identified under the chart.
+
+**Share (%)** uses the total distinct IPv4 addresses within each network, including unmatched addresses. Both tracks span 0 to 100%. **Addresses** uses a common scale from zero to the larger network total. The highlighted row shows the largest absolute difference between comparable named labels, using unrounded values. It excludes pooled categories, unknown labels and the catch-all for addresses outside Canada. A dash indicates a city that could be included in the other network’s pooled city labels. Only the individual published counts go into the CSV. Recreate a share by dividing Addresses by Network total and multiplying by 100.
+
+**Copy link** includes the network numbers, grouping and selected unit. It leaves off directory search text and any separate lookup fragment. A shared link uses the edition on the site when it opens. Add comparison shortcuts as label and two ASN numbers in `web/compare.mjs`. Unavailable examples are skipped. The family summary in National history counts each qualifying network once in the IPv4 only, IPv6 only or both category for the displayed RIS day. A registration can have no qualifying announcements.
+
 ## National history
 
 [Compare national totals](https://coolcode.ca/asn-canada/#history) on shared dates or choose one source to see all its observations. The first two shared days are December 1 and 15, 2026. The announced count moved from 1,634 to 1,636 and the exchange membership count from 935 to 947. These two changes describe different populations. They cannot tell us which networks joined exchanges or whether one change caused the other.

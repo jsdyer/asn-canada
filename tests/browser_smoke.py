@@ -85,21 +85,59 @@ def main():
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.wait_for_function("document.querySelector('#title').textContent.includes('AS852')")
                 assert 'Distinct IPv4' in page.inner_text('#stats')
+                page.wait_for_selector('#graph .mirror li')
+                assert page.input_value('#compare')=='577'
+                assert 'percentage points' in page.inner_text('#pair-note')
+                assert page.locator('.mirror li.highlight').count()==1
+                page.click('[data-choose="b"]')
+                page.fill('#name-filter','AS812')
+                page.press('#name-filter','Enter')
+                assert page.is_hidden('#choose')
+                page.wait_for_selector('#graph .mirror li')
+                assert page.input_value('#compare')=='812'
+                page.click('[data-choose="b"]')
+                page.fill('#name-filter','Bell')
+                page.locator('#choices').get_by_text('AS577',exact=True).click()
+                page.wait_for_selector('#graph .mirror li')
+                assert page.input_value('#compare')=='577'
+                page.click('#counts')
+                assert 'unit=count' in page.url and 'addresses' in page.inner_text('#pair-note')
+                page.click('#swap')
+                page.wait_for_selector('#graph .mirror li')
+                assert page.input_value('#network')=='577' and page.input_value('#compare')=='852'
+                page.reload()
+                page.wait_for_selector('#graph .mirror li')
+                assert page.get_attribute('#counts','aria-pressed')=='true'
+                assert page.input_value('#network')=='577'
+                page.click('#share')
+                page.click('#presets [data-a="852"]')
+                page.wait_for_selector('#graph .mirror li')
+                assert 'unit=count' not in page.url and page.input_value('#network')=='852'
+                page.click('#expand')
+                assert page.locator('.mirror li:visible').count()>6
+                page.locator('#individual summary').click()
                 page.wait_for_selector('.where-chart li')
                 assert 'AS852' in page.inner_text('#where-results')
+                page.select_option('#compare','')
+                page.wait_for_selector('#individual[open] .where-chart li')
+                assert page.is_hidden('#paired')
                 page.select_option('#compare','577')
-                page.wait_for_selector('.where-chart:nth-child(2) li')
+                page.wait_for_selector('#graph .mirror li')
+                page.locator('#individual summary').click()
+                page.wait_for_selector('#individual[open] .where-chart:nth-child(2) li')
                 assert 'AS577' in page.inner_text('#where-results')
                 page.select_option('#breakdown','decades')
-                page.wait_for_selector('.where-chart li')
+                page.wait_for_selector('#graph .mirror li')
                 assert 'breakdown=decades' in page.url and 'compare=577' in page.url
                 page.reload()
-                page.wait_for_selector('.where-chart:nth-child(2) li')
+                page.wait_for_selector('#graph .mirror li')
                 assert page.input_value('#breakdown') == 'decades'
                 with page.expect_download() as totals:
                     page.click('#where-csv')
                 assert totals.value.suggested_filename == 'AS852-decades.csv'
                 page.select_option('#breakdown','cities')
+                page.wait_for_selector('#graph .mirror li')
+                page.locator('#individual summary').click()
                 page.wait_for_selector('.where-chart:nth-child(2) li')
                 page.locator('.where-chart button').first.click()
                 assert page.locator('.where-chart').first.locator('li:visible').count() > 5
@@ -147,7 +185,9 @@ def main():
                 page.fill('#query','no-such-asn-name-here')
                 assert page.locator('#title').inner_text() == 'No matching network'
                 assert not page.locator('#signals').is_visible()
+                assert page.is_disabled('#copy-pair')
                 page.fill('#query','AS852')
+                assert page.input_value('#directory-query')=='AS852'
                 with page.expect_download() as out:
                     page.click('#export')
                 assert out.value.suggested_filename.endswith('.csv')

@@ -1,3 +1,5 @@
+import {registrationLabel} from './compare.mjs';
+import {showPair,resetPair} from './paired.mjs';
 import {get,node,options,data,fmt,csv,initial} from './ui.mjs';
 
 const notes = {
@@ -24,7 +26,7 @@ async function read(asn,source){
 export function setupFootprint(rows,changed){
  roster=rows;
  const compare=rows.filter(r=>r[5]).sort((a,b)=>b[5]-a[5]);
- options('compare',[['','One network'],...compare.map(r=>[r[0],'AS'+r[0]+' · '+(r[1]||'Unnamed')])],initial.get('compare')||'');
+ options('compare',[['','One network'],...compare.map(r=>[r[0],registrationLabel(r)])],initial.get('compare')??(initial.size?'':'577'));
  if(Object.hasOwn(notes,initial.get('breakdown')))get('breakdown').value=initial.get('breakdown');
  for(const id of ['compare','breakdown'])get(id).onchange=changed;
 }
@@ -68,14 +70,21 @@ function chart(network,counts,group,exportRows){
 }
 export async function footprint(row){
  const token=++generation;
- const box=get('footprint'),out=get('where-results'),download=get('where-csv');
- box.hidden=!row;
+ const out=get('where-results'),download=get('where-csv');
+ resetPair();
+ get('a-total').textContent=get('b-total').textContent='';
+ get('individual').hidden=true;
+ download.hidden=true;
+ out.replaceChildren();
+ get('where-finding').textContent='';
+ get('where-date').textContent='';
+ get('where-note').textContent='';
  if(!row)return;
  const group=get('breakdown').value;
  const other=roster.find(r=>String(r[0])===get('compare').value);
  const networks=other && other!==row?[row,other]:[row];
  get('where-note').textContent=notes[group];
- download.hidden=true;out.replaceChildren();get("where-finding").textContent="";
+
  get('where-date').textContent='Loading the matched edition…';
  try{
   meta??=data('footprint');
@@ -83,14 +92,23 @@ export async function footprint(row){
   const results=await Promise.all(networks.map(r=>read(r[0],source)));
   if(token!==generation)return;
   const exported=[];
-  get("where-finding").textContent=finding(row[0],results[0],group);
+  const paired=networks.length===2&&results.every(x=>x?.total>0);
+  const individual=get('individual');
+  individual.hidden=false;
+  individual.open=!paired;
+  if(paired)showPair(networks,results,group,label);
+  else get('where-finding').textContent=finding(row[0],results[0],group);
+  get('a-total').textContent=results[0]?fmt(results[0].total)+' IPv4 addresses':'IPv4 breakdown unavailable';
+  get('b-total').textContent=networks.length===1?'Choose a second network to compare.':
+    results[1]?fmt(results[1].total)+' IPv4 addresses':'IPv4 breakdown unavailable';
   out.replaceChildren(...networks.map((r,i)=>chart(r,results[i],group,exported)));
   get('where-date').textContent=(source.retained?'Earlier comparison retained after a failed refresh. ':'')+
-   'RIS ranges '+source.routes+' · DB-IP '+source.month+' · Registry '+source.registry+'. Each bar uses that network’s full IPv4 total.';
+   'RIS ranges '+source.routes+' · DB-IP '+source.month+' · Registry '+source.registry+'.';
   download.hidden=!exported.length;
   download.onclick=()=>csv('AS'+row[0]+'-'+group,['ASN','Grouping','Label','Addresses','Network total','RIS date','DB-IP month','NRO edition','Attribution'],
    exported.map(r=>[...r,source.routes,source.month,source.registry,'Adapted from RIPE RIS, NRO and DB-IP City Lite https://db-ip.com (CC BY 4.0)']));
  }catch{
+  meta=null;shards.clear();
   if(token===generation)get('where-date').textContent='The comparison could not be loaded. The route directory and individual lookup still work.';
  }
 }

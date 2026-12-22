@@ -1,11 +1,43 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="{{DESCRIPTION}}"><title>Canadian ASN, IP Ranges and DShield Reports · CoolCode</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
-<link rel="stylesheet" href="./history.css"><script type="module" src="./history.mjs"></script>
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="{{DESCRIPTION}}"><title>Canadian ASN, IP Ranges and DShield Reports · CoolCode</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs?v=leaf1"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="./history.css?v=leaf1"><script type="module" src="./history.mjs"></script>
 <link rel="canonical" href="https://coolcode.ca/asn-canada/">
-</head><body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to results</a><header><nav><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; guide ↗</a></nav><div class="hero"><h1>{{TITLE}}</h1><p>{{DESCRIPTION}}</p></div></header><main id="main"><p class="meta" id="stamp" role="status">Opening the published records…</p><noscript>This application uses JavaScript. The source guide above links the public records.</noscript>
-<p id="coverage"></p>
-<p class="actions"><a href="#history">National history</a><a href="#footprint">Where do the addresses map?</a><a href="#lookup">Look up an IP</a><a href="#evidence">Check possible abuse reports</a><a href="#directory">Compare networks</a></p>
+<link rel="preload" href="./aurora.webp" as="image">
+</head>
+<body data-tool-id="{{TOOL_ID}}" data-no-coolcode-discovery>
+<a class="skip" href="#main">Skip to results</a>
+<header>
+  <nav class="standalone"><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; guide ↗</a></nav>
+  <div class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="3"/><circle cx="4" cy="19" r="3"/><circle cx="20" cy="19" r="3"/><path d="M12 7v5M4 16v-4h16v4"/></svg>Internet infrastructure</p>
+      <h1><span aria-hidden="true"></span>{{TITLE}}</h1>
+      <p class="intro">Explore Canadian networks by name or autonomous system number (ASN). Compare where their IPv4 addresses are mapped.</p>
+      <form role="search" id="search">
+        <label for="query" class="sr">Network name or ASN</label>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg>
+        <input type="search" id="query" placeholder="Name or ASN" maxlength="150" autocomplete="off">
+        <button>Find network</button>
+      </form>
+      <p id="feedback" role="status"></p>
+      <p class="snapshot" id="snapshot"></p>
+    </div>
+  </div>
+</header>
+<main id="main">
+<nav class="jump" aria-label="On this page">
+  <a href="#footprint">Compare<span> networks</span></a>
+  <a href="#history">National history</a>
+  <a href="#profile">Network details</a>
+  <a href="#directory">Directory</a>
+  <a href="#lookup">IP lookup</a>
+  <a href="#evidence">Reports</a>
+</nav>
+<div class="credits"><span data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></span></div>
+<p id="loading" role="status">Opening the published records…</p>
+<noscript>This tool needs JavaScript. See <a href="#sources">sources and coverage</a> for the underlying records.</noscript>
 <section class="panel" id="history" hidden aria-labelledby="history-title">
-<div class="history-head"><h2 id="history-title" tabindex="-1">How did Canada’s network counts change?</h2><a href="#main">Close history</a></div>
+<div class="history-head"><h2 id="history-title" tabindex="-1">National network history</h2><a href="#main">Close history</a></div>
+<div id="family-summary"></div>
 <p id="history-status" role="status"></p>
 <button id="history-retry" type="button" hidden>Retry sources</button>
 <div id="history-result" hidden>
@@ -24,18 +56,72 @@
 </div>
 <p class="fine">Sources · <a href="./data/history.json">RIPE RIS totals</a> and <a href="/ix-ledger/data/membership-history.json">IX Ledger’s PeeringDB totals</a> from the CAIDA archive. These national totals ignore directory filters. Each chart has its own scale starting at zero.</p>
 </section>
-<div class="filters"><label>Network or ASN<input type="search" id="query" placeholder="Try TELUS or AS852"></label><label>Registry visibility<select id="view"><option value="all">All registrations</option><option value="yes">Routed in RIPEstat</option><option value="no">Unrouted in RIPEstat</option></select></label><label>Address family<select id="family"><option value="both">IPv4 and IPv6</option><option value="v4">IPv4 only</option><option value="v6">IPv6 only</option></select></label><label>Order networks by<select id="sort"><option value="asn">ASN number</option><option value="v4">Most IPv4 addresses</option><option value="v6">Most IPv6 space</option><option value="size">Most visible prefixes</option><option value="name">Network name</option></select></label></div>
-<section class="panel"><div class="filters"><label>Inspect a matching network<select id="network"></select></label></div><h2 id="title"></h2><p id="meaning"></p><div id="signals" hidden></div><div class="statgrid" id="stats"></div><p id="space"></p><p>Overlapping routes count once within each network. These totals include all addresses in both families, including reserved endpoints. They cannot tell us how many devices are online or who owns the addresses.</p>
-<section id="footprint" hidden aria-labelledby="where-title">
-<h3 id="where-title">Where do these IPv4 addresses map?</h3>
-<p>Each IPv4 address counts once per network, even when routes overlap. These estimates cannot locate people or count connected devices.</p>
-<div class="filters"><label>Group addresses by<select id="breakdown"><option value="regions">Canadian province or territory</option><option value="cities">Leading city labels</option><option value="countries">Country or territory</option><option value="decades">Registry decade</option></select></label><label>Compare with another network<select id="compare"></select></label></div>
-<p id="where-finding"></p><p id="where-note"></p><p class="fine" id="where-date" role="status"></p>
-<div id="where-results"></div>
-<div class="actions"><button id="where-csv" hidden>Download all rows (.csv)</button><a href="?network=852&amp;compare=577#footprint">Compare TELUS and Bell</a><a href="#ranges">Skip to ranges</a></div>
+
+<section id="footprint" class="panel" aria-labelledby="where-title">
+  <div class="section-head">
+    <div><p class="eyebrow">IPv4 distribution</p><h2 id="where-title">Compare networks</h2></div>
+    <div class="actions">
+      <span id="copy-status" role="status"></span>
+      <button class="secondary" id="copy-pair" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6H7a6 6 0 0 0 0 12h2m6 0h2A6 6 0 0 0 17 6h-2M7 12h10"/></svg>Copy link</button>
+      <button class="secondary" id="where-csv" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>CSV</button>
+    </div>
+  </div>
+  <input id="copy-field" hidden readonly aria-label="Comparison link">
+  <div class="selectors">
+    <div class="network a">
+      <div class="selector-head"><label for="network"><b>A</b> Primary network</label><button class="choose-name" data-choose="a" aria-haspopup="dialog" aria-label="Find network A by name">Find by name</button></div>
+      <select id="network" aria-describedby="a-total"></select>
+      <span id="a-total"></span>
+    </div>
+    <button class="secondary" id="swap" aria-label="Swap networks" title="Swap networks" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18l-4-4m4 14H3l4 4"/></svg></button>
+    <div class="network b">
+      <div class="selector-head"><label for="compare"><b>B</b> Compare with</label><button class="choose-name" data-choose="b" aria-haspopup="dialog" aria-label="Find network B by name">Find by name</button></div>
+      <select id="compare" aria-describedby="b-total"></select>
+      <span id="b-total"></span>
+    </div>
+  </div>
+  <p id="selection-note" role="status" hidden></p>
+  <div class="toolbar">
+    <label>Group by <select id="breakdown"><option value="regions">Province or territory</option><option value="cities">Leading city labels</option><option value="countries">Country or territory</option><option value="decades">Registry decade</option></select></label>
+    <div id="units" role="group" aria-label="Chart units">
+      <button id="share" aria-pressed="true">Share (%)</button>
+      <button id="counts" aria-pressed="false">Addresses</button>
+    </div>
+  </div>
+  <div id="paired" hidden>
+    <div class="summary" id="pair-note" role="status"></div>
+    <div id="graph"></div>
+    <button class="text-btn" id="expand" aria-expanded="false">Show all labels</button>
+    <p class="fine" id="scale"></p>
+  </div>
+  <p id="where-finding"></p>
+  <details id="individual"><summary>Individual network totals and percentages</summary>
+    <div id="where-results"></div>
+  </details>
+  <div id="presets" class="actions"><strong>Try a pair</strong></div>
+  <p class="fine" id="where-date" role="status"></p>
+  <p id="where-note"></p>
+  <p class="fine">Each address counts once within each network. DB-IP labels can reflect central offices and cannot locate people or measure subscribers. <a href="#profile">View primary network details ↓</a></p>
+  <details class="provenance"><summary>Sources and calculations</summary>
 <p class="fine">No addresses were contacted. We matched public ranges from <a href="https://ris.ripe.net/docs/ris-whois/">RIPE RIS</a> to <a href="https://ftp.ripe.net/pub/stats/ripencc/nro-stats/latest/">NRO registry records</a> and aggregated <a href="https://db-ip.com">IP Geolocation by DB-IP</a> from <a href="https://db-ip.com/db/download/ip-to-city-lite">City Lite</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Unlabelled addresses stay in the total.</p>
+  <p>Compare the <a href="./data/footprint.json">edition dates</a> with the coverage below. Choose CSV for the underlying counts and totals. Each percentage divides a label’s count by that network’s full IPv4 total, including unmatched addresses. Differences use the original values before rounding. The same address can appear in both networks.</p>
+  </details>
 </section>
-<h3>Advertised ranges</h3>
+<dialog id="choose" aria-labelledby="choose-title">
+  <div class="section-head"><h2 id="choose-title">Choose a network</h2><button id="close-picker" aria-label="Close search" class="secondary">×</button></div>
+  <p class="fine" id="choose-help"></p>
+  <label for="name-filter">Network name or number</label>
+  <input type="search" id="name-filter" maxlength="150" autocomplete="off" placeholder="Try Bell or AS577" autofocus>
+  <p class="fine" role="status" id="choice-count"></p>
+  <div id="choices"></div>
+</dialog>
+<section class="panel" id="directory">
+  <div class="section-head"><div><p class="eyebrow">Canadian registrations</p><h2>Network directory</h2></div><button id="clear" class="secondary">Reset filters</button></div>
+  <p>Choose a registration to make it the primary network. These filters also narrow the primary selector above.</p>
+  <div class="filters"><label>Network or ASN<input type="search" id="directory-query" placeholder="Name or AS number" maxlength="150"></label><label>Registry visibility<select id="view"><option value="all">All registrations</option><option value="yes">Routed in RIPEstat</option><option value="no">Unrouted in RIPEstat</option></select></label><label>Address family<select id="family"><option value="both">IPv4 and IPv6</option><option value="v4">IPv4 only</option><option value="v6">IPv6 only</option></select></label><label>Order networks by<select id="sort"><option value="asn">ASN number</option><option value="v4">Most IPv4 addresses</option><option value="v6">Most IPv6 space</option><option value="size">Most visible prefixes</option><option value="name">Network name</option></select></label></div>
+<p id="matches"></p><div class="scroll"><table id="records"></table></div><p><button type="button" id="export">Download matching networks (.csv)</button></p></section>
+<section class="panel" id="profile"><p class="eyebrow">Primary network</p><h2 id="title"></h2><p id="meaning"></p><div class="statgrid" id="stats"></div><p id="space"></p><p>Overlapping routes count once within each network. These totals include all addresses in both families, including reserved endpoints. They cannot tell us how many devices are online or who owns the addresses.</p>
+<div id="signals" hidden></div><h3>Advertised ranges</h3>
 <div class="filters"><label>Filter ranges by text<input id="range" type="search" placeholder="Try /24 or 2001:"></label></div>
 <p id="rangeCount" role="status"></p><div class="scroll"><table id="ranges"></table></div>
 <p class="fine">Each row spans one announcement. Rows can overlap. Choose an example IP to check the snapshot below. Examples use the second address, or the only address in a single-address range. We did not contact these addresses.</p>
@@ -55,6 +141,5 @@
 <label><input type="checkbox" id="only"> Only addresses covered by the selected network</label>
 <p id="reportCount" role="status"></p><div class="scroll"><table id="reports"></table></div>
 <p class="fine">Adapted from the <a href="https://feeds.dshield.org/feeds/daily_sources">DShield daily sources feed (large text file)</a> by SANS Technology Institute, <a href="https://isc.sans.edu/">Internet Storm Center</a>. The <a href="./data/reports.json">filtered extract</a> carries the source’s <a href="https://creativecommons.org/licenses/by-nc-sa/2.5/">CC BY-NC-SA 2.5 licence</a>.</p></section>
-<section class="panel" id="directory"><h2>Matching registrations</h2><p id="matches"></p><div class="scroll"><table id="records"></table></div><p><button type="button" id="export">Download matching networks (.csv)</button></p></section>
-<section class="panel"><h2>What the measurements cover</h2><p>RIPEstat’s Canadian country code identifies the registration. A network can use Canadian-registered ASNs in several countries. The routing flag comes from the country report. The prefix breakdown uses a separately dated RIS dump and includes non-default prefixes seen by at least ten RIS peers. A zero means none met that threshold.</p><p><a href="https://stat.ripe.net/data/country-asns/data.json?resource=ca&amp;lod=1">Country ASN report</a> · <a href="https://ftp.ripe.net/ripe/asnames/asn.txt">ASN names</a> · <a href="https://ris.ripe.net/docs/ris-whois/">RIS routing tables</a> · <a href="https://coolcode.ca/ix-ledger/">Canadian exchange history</a></p></section></main><footer><p><a href="https://coolcode.ca/report/?tool=asn-canada" referrerpolicy="no-referrer">Report an issue</a></p></footer>
+<section id="sources" class="panel"><h2>Sources and coverage</h2><p class="meta" id="stamp" role="status"></p><p id="coverage"></p><p>RIPEstat’s Canadian country code identifies the registration. A network can use Canadian-registered ASNs in several countries. The routing flag comes from the country report. The prefix breakdown uses a separately dated RIS dump and includes non-default prefixes seen by at least ten RIS peers. A zero means none met that threshold.</p><p><a href="https://stat.ripe.net/data/country-asns/data.json?resource=ca&amp;lod=1">Country ASN report</a> · <a href="https://ftp.ripe.net/ripe/asnames/asn.txt">ASN names</a> · <a href="https://ris.ripe.net/docs/ris-whois/">RIS routing tables</a> · <a href="https://coolcode.ca/ix-ledger/">Canadian exchange history</a></p></section></main><footer><p><a href="#main">Back to comparison ↑</a> · <a href="{{SOURCE_URL}}">Code and guide</a> · <a href="https://coolcode.ca/report/?tool=asn-canada" referrerpolicy="no-referrer">Report an issue</a></p></footer>
 </body></html>
