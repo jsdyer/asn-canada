@@ -57,9 +57,9 @@ export function showPair(networks,data,group,label){
     let text='';
     if(top&&top.gap){
       const difference=Math.abs(top.gap);
-      const gap=counts?fmt(difference)+(difference===1?' address':' addresses'):
-        (difference<.1?'under 0.1':difference.toFixed(1))+' percentage points';
-      text=label(group,top.key)+' · '+(counts?names[top.gap>0?0:1]+' has '+gap+' more':
+      const gap=counts?fmt(difference)+(difference===1?' more address':' more addresses'):
+        (difference<.1?'under 0.1':difference.toFixed(1))+(difference.toFixed(1)==='1.0'?' percentage point':' percentage points');
+      text=label(group,top.key)+' · '+(counts?names[top.gap>0?0:1]+' has '+gap:
         share(top.values[0])+' vs. '+share(top.values[1])+' ('+gap+' apart)');
     }
     const note=get('pair-note');
