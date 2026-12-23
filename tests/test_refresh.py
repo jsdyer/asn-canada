@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from refresh import coverage, evidence, ROOT
+from refresh import coverage, evidence, ROOT, visibility
 
 
 class Coverage(unittest.TestCase):
@@ -28,9 +28,20 @@ class Coverage(unittest.TestCase):
         feed = evidence(BytesIO(rows+b'# http://creativecommons.org/licenses/by-nc-sa/2.5/\n'), nets)
         self.assertEqual(feed['rows'], [['192.0.2.255',11,21,443,6]])
 
+    def test_two_lists_can_disagree_in_both_directions(self):
+        rows = [[1,'A',False,{24:1},{40:1},256,'1'], [2,'B',True,{},{},0,'0'],
+                [3,'C',True,{24:1},{},256,'0']]
+        comparison = visibility(rows)
+        self.assertEqual(comparison['ris_only'], [1])
+        self.assertEqual(comparison['registry_only'], [2])
+        self.assertEqual(comparison['either'],2)
+        self.assertEqual(comparison['both_sources'],1)
+        self.assertEqual(comparison, visibility(json.loads(json.dumps(rows))))
+
     def test_published_totals(self):
         read = lambda key: json.loads((ROOT/(key+'.json')).read_text())
         routes, status = read('routes'), read('status')
+        self.assertEqual(status['visibility'], visibility(read('networks')))
         all_nets = {4:[],6:[]}
         for asn, _, _, four, six, count4, count6 in read('networks'):
             nets = {4:[],6:[]}

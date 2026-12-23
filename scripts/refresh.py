@@ -7,6 +7,7 @@ from collections import Counter
 from bisect import bisect_right
 from ipaddress import IPv4Address, collapse_addresses, ip_network
 import gzip
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -89,6 +90,18 @@ def prefix_counts(family, roster):
         raise ValueError('Missing dated RIS origins')
     return stamp,counts
 
+def visibility(rows):
+    """Compare country-report routing and RIS snapshots without mixing their dates."""
+    routed = {r[0] for r in rows if r[2]}
+    v4 = {r[0] for r in rows if r[3]}
+    v6 = {r[0] for r in rows if r[4]}
+    observed = v4 | v6
+    canonical = json.dumps(json.loads(json.dumps(rows)), ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False)
+    return dict(ipv4=len(v4), ipv6=len(v6), either=len(observed), both_sources=len(routed & observed),
+                registry_only=sorted(routed - observed), ris_only=sorted(observed - routed),
+                rows_sha256=sha256((canonical + '\n').encode()).hexdigest())
+
+
 def main():
     with fetch(COUNTRY) as r:
         query=json.load(r)['data']
@@ -118,6 +131,7 @@ def main():
     status={'retrieved':datetime.now(timezone.utc).date().isoformat(),'registry':query['query_time'][:10],
             'v4':v4[0],'v6':v6[0],'count':len(roster),'routed':len(routed),'min_peers':10,
             'addresses4':coverage(all4),'addresses6':str(coverage(all6))}
+    status['visibility'] = visibility(rows)
     history = announcement_history.update(ROOT,status,rows)
     if status['v4'] != status['v6']:
         print('::warning::Retaining national history until both RIS families share a date')

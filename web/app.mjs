@@ -60,6 +60,10 @@ async function start(){const [state,list,routes,feed]=await Promise.all(['status
  get('loading').hidden=true;
  get('range').oninput=()=>select(rows.find(r=>String(r[0])===preferred));
  get('stamp').textContent=fmt(state.count)+' Canadian registrations · RIPEstat '+state.registry+' · IPv4 RIS '+state.v4+' · IPv6 RIS '+state.v6+' · Retrieved '+state.retrieved;
+ if(state.visibility){
+  const {both_sources,registry_only,ris_only}=state.visibility;
+  get('stamp').append(' · '+fmt(both_sources)+' routed in both sources · '+fmt(registry_only.length)+' routed only in the country report · '+fmt(ris_only.length)+' visible only in RIS. The dates and observation criteria can differ.');
+ }
  for(const id of controls.slice(0,-1)){const el=get(id),v=initial.get(id);if(v&&(id==='query'||[...el.options].some(o=>o.value===v)))el.value=v;el.addEventListener(id==='query'?'input':'change',render)}
  get('network').addEventListener('change',()=>{preferred=get('network').value;render()});
  get('export').onclick=()=>csv('canadian-asns',['ASN','Network','Routed in country report','IPv4 prefixes','IPv6 prefixes','Distinct IPv4 addresses','Distinct IPv6 addresses'],filtered.map(r=>[r[0],r[1],r[2],total(r[3]),total(r[4]),r[5],r[6]]));render();
